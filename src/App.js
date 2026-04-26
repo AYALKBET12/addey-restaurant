@@ -1,23 +1,49 @@
-import logo from './logo.svg';
-import './App.css';
+import React, { useState } from "react";
+import Navbar from "./components/Navbar";
+import Menu from "./components/Menu";
+import Cart from "./components/Cart";
+import "./App.css";
 
 function App() {
+  const [cart, setCart] = useState([]);
+  const [delivery, setDelivery] = useState(0);
+
+  const addToCart = (food) => {
+    setCart([...cart, food]);
+  };
+
+  const total =
+    cart.reduce((sum, item) => sum + item.price, 0) + delivery;
+
+  const placeOrder = () => {
+    fetch("http://localhost:3000/orders", {
+      method: "POST",
+      headers: {
+        "Content-Type": "application/json"
+      },
+      body: JSON.stringify({
+        items: cart,
+        delivery: delivery > 0 ? "Yes" : "No",
+        total: total
+      })
+    })
+      .then((res) => res.json())
+      .then(() => {
+        alert("✅ Order placed!");
+        setCart([]);
+      });
+  };
+
   return (
-    <div className="App">
-      <header className="App-header">
-        <img src={logo} className="App-logo" alt="logo" />
-        <p>
-          Edit <code>src/App.js</code> and save to reload.
-        </p>
-        <a
-          className="App-link"
-          href="https://reactjs.org"
-          target="_blank"
-          rel="noopener noreferrer"
-        >
-          Learn React
-        </a>
-      </header>
+    <div>
+      <Navbar />
+      <Menu addToCart={addToCart} />
+      <Cart
+        cart={cart}
+        total={total}
+        setDelivery={setDelivery}
+        placeOrder={placeOrder}
+      />
     </div>
   );
 }
